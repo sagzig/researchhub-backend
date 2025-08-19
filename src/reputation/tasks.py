@@ -358,13 +358,27 @@ def check_open_bounties():
 
     expired_bounties = open_bounties.filter(time_left__lte=timedelta(days=0))
     for bounty in expired_bounties.iterator():
-        refund_status = bounty.close(Bounty.EXPIRED)
+        # Transition to review period instead of expiring immediately
+        bounty.set_review_period_status()
         bounty.unified_document.update_filters(
-            (FILTER_BOUNTY_EXPIRED, FILTER_BOUNTY_OPEN)
+            (FILTER_BOUNTY_OPEN,)  # Remove OPEN filter
         )
-        if refund_status is False:
-            ids = expired_bounties.values_list("id", flat=True)
-            log_info(f"Failed to refund bounties: {ids}")
+        
+    # Check bounties that have passed their grace period
+    review_bounties = Bounty.objects.filter(
+        status=Bounty.REVIEW_PERIOD,
+        parent__isnull=True
+    )
+    
+    for bounty in review_bounties.iterator():
+        grace_end = bounty.expiration_date + timedelta(days=bounty.grace_period_days)
+        if datetime.now(pytz.UTC) > grace_end:
+            refund_status = bounty.close(Bounty.EXPIRED)
+            bounty.unified_document.update_filters(
+                (FILTER_BOUNTY_EXPIRED,)
+            )
+            if refund_status is False:
+                log_info(f"Failed to refund bounty: {bounty.id}")
 
 
 @app.task
