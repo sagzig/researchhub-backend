@@ -1462,7 +1462,7 @@ class BountyViewTests(APITestCase):
         # Check bounty transitioned to REVIEW_PERIOD
         bounty.refresh_from_db()
         self.assertEqual(bounty.status, Bounty.REVIEW_PERIOD)
-        self.assertEqual(bounty.grace_period_days, 7)
+        self.assertEqual(bounty.grace_period_days, 10)
 
     def test_bounty_expires_after_grace_period(self):
         """Test that bounties in REVIEW_PERIOD expire after grace period."""
@@ -1481,7 +1481,7 @@ class BountyViewTests(APITestCase):
         # Set it to REVIEW_PERIOD with expired grace period
         bounty = Bounty.objects.get(id=create_res.data["id"])
         bounty.status = Bounty.REVIEW_PERIOD
-        bounty.expiration_date = timezone.now() - timedelta(days=8)  # Past grace period
+        bounty.expiration_date = timezone.now() - timedelta(days=11)  # Past grace period
         bounty.save()
 
         # Run the task

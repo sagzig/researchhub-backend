@@ -51,7 +51,7 @@ class Bounty(DefaultModel):
         default=get_default_expiration_date,  # Can be null for author claim bounties
     )
     grace_period_days = models.IntegerField(
-        default=7,
+        default=10,
         help_text="Days after expiration to review and award bounty"
     )
     item_content_type = models.ForeignKey(

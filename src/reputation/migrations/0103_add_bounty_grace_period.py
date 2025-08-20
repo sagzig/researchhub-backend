@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             model_name="bounty",
             name="grace_period_days",
             field=models.IntegerField(
-                default=7, help_text="Days after expiration to review and award bounty"
+                default=10, help_text="Days after expiration to review and award bounty"
             ),
         ),
         migrations.AlterField(
